@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="stats">
+  <a class="stat" href="{{ url_for('admin.leads', status='new') }}"><strong>{{ stats.leads_new }}</strong><span>New leads</span></a>
+  <a class="stat" href="{{ url_for('admin.leads') }}"><strong>{{ stats.leads_total }}</strong><span>Total leads</span></a>
+  <a class="stat" href="{{ url_for('admin.resource_list', res='services') }}"><strong>{{ stats.services }}</strong><span>Published services{% if stats.services_draft %} ({{ stats.services_draft }} draft){% endif %}</span></a>
+  <a class="stat" href="{{ url_for('admin.resource_list', res='projects') }}"><strong>{{ stats.projects }}</strong><span>Published projects{% if stats.projects_draft %} ({{ stats.projects_draft }} draft){% endif %}</span></a>
+</div>
+
+<section aria-labelledby="check-title">
+  <h2 id="check-title">Launch checklist</h2>
+  <ul class="checklist">
+    {% for ok, text, link in checklist %}
+    <li class="{{ 'done' if ok else 'todo' }}">
+      <span class="mark" aria-hidden="true">{{ '✓' if ok else '○' }}</span>
+      {% if ok %}<span>{{ text }}<span class="sr-only"> (done)</span></span>
+      {% else %}<a href="{{ link }}">{{ text }}</a>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section aria-labelledby="recent-title">
+  <h2 id="recent-title">Latest leads</h2>
+  {% if recent %}
+  <ul class="rows">
+    {% for l in recent %}
+    <li><a href="{{ url_for('admin.lead_detail', lead_id=l.id) }}"><strong>{{ l.name }}</strong> <span class="muted">{{ l.project_type or 'No project type' }}</span></a>
+      <span class="badge badge-{{ l.status }}">{{ l.status }}</span> <time datetime="{{ l.created_at.isoformat() }}">{{ l.created_at.strftime('%d %b %Y, %H:%M') }} UTC</time></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No enquiries yet. They will appear here as soon as someone uses the contact form.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import field %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<p class="hint">Changes appear on the public site as soon as you save.</p>
+{% if form.errors %}<p class="flash flash-error" role="alert">Fix the highlighted fields and save again.</p>{% endif %}
+<form class="stack" method="post" novalidate>
+  {{ form.csrf_token }}
+  {% for group, fields in groups %}
+  <fieldset>
+    <legend>{{ group }}</legend>
+    {% for f in fields %}{{ field(form[f.key]) }}{% endfor %}
+  </fieldset>
+  {% endfor %}
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Save settings</button></div>
+</form>
+{% endblock %}

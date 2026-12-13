@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section page-top">
+  <div class="wrap narrow">
+    <h1 class="h2">Thank you. Your enquiry is in.</h1>
+    <p class="lede">We read every enquiry and reply with the next step{% if site.contact_email %}. If you do not hear back, write to <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>{% endif %}.</p>
+    <div class="actions"><a class="btn btn-ghost" href="{{ url_for('public.home') }}">Back to the homepage</a></div>
+  </div>
+</section>
+{% endblock %}

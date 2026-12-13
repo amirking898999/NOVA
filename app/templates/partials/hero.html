@@ -1,0 +1,14 @@
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero-stage" data-hero3d aria-hidden="true">
+    <div class="sculpture-fallback"></div>
+  </div>
+  <div class="wrap hero-copy">
+    <h1 id="hero-title">{% for line in site.lines('hero_headline') %}<span class="line"><span>{{ line }}</span></span> {% endfor %}</h1>
+    <p class="lede">{{ site.hero_subtext }}</p>
+    <div class="actions">
+      <a class="btn btn-accent" href="#contact">{{ site.cta_primary }}</a>
+      <a class="btn btn-ghost" href="#work">{{ site.cta_secondary }}</a>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#services"><span>Scroll</span><i aria-hidden="true"></i></a>
+</section>

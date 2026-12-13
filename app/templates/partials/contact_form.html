@@ -1,0 +1,41 @@
+{% macro field(f, autocomplete=None, rows=None) %}
+  {% set err = f.errors|length > 0 %}
+  {% set attrs = {'aria_describedby': f.id ~ '-error', 'aria_invalid': 'true' if err else 'false'} %}
+  {% if autocomplete %}{% set _ = attrs.update({'autocomplete': autocomplete}) %}{% endif %}
+  {% if rows %}{% set _ = attrs.update({'rows': rows}) %}{% endif %}
+  {% if f.flags.required and f.name != 'budget' %}{% set _ = attrs.update({'required': True}) %}{% endif %}
+  <div class="field{% if err %} has-error{% endif %}{% if f.type == 'BooleanField' %} field-check{% endif %}">
+    {% if f.type == 'BooleanField' %}
+      {{ f(**attrs) }}
+      <label for="{{ f.id }}">{{ f.label.text }}</label>
+    {% else %}
+      <label for="{{ f.id }}">{{ f.label.text }}</label>
+      {{ f(**attrs) }}
+    {% endif %}
+    <p class="field-error" id="{{ f.id }}-error" data-error-for="{{ f.name }}">{{ f.errors[0] if err else '' }}</p>
+  </div>
+{% endmacro %}
+
+<form class="form" method="post" action="{{ url_for('public.contact') }}" novalidate data-contact-form>
+  {{ form.csrf_token }}
+  {{ form.ts }}
+  <div class="hp" aria-hidden="true">
+    <label for="website">Leave this field empty</label>
+    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+  </div>
+  <div class="form-row">
+    {{ field(form.name, autocomplete='name') }}
+    {{ field(form.email, autocomplete='email') }}
+  </div>
+  {{ field(form.company, autocomplete='organization') }}
+  <div class="form-row">
+    {{ field(form.project_type) }}
+    {% if form.budget.choices|length > 1 %}{{ field(form.budget) }}{% endif %}
+  </div>
+  {{ field(form.message, rows=6) }}
+  {{ field(form.consent) }}
+  <p class="form-note">We use these details only to reply to your enquiry. See the <a href="{{ url_for('public.privacy') }}">privacy notice</a>.</p>
+  <div class="form-status{% if form_message %} is-error{% endif %}" role="status" aria-live="polite" data-form-status>{{ form_message or '' }}</div>
+  <button class="btn btn-accent" type="submit" data-submit><span data-submit-label>Send enquiry</span></button>
+  <noscript><p class="form-note">JavaScript is off. The form still works and the page will reload when you send it.</p></noscript>
+</form>

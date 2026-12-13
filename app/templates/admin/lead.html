@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import delete_button with context %}
+{% block title %}Lead from {{ lead.name }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.leads') }}">Back to leads</a></p>
+<h1>{{ lead.name }}</h1>
+<dl class="facts">
+  <dt>Email</dt><dd><a href="mailto:{{ lead.email }}">{{ lead.email }}</a></dd>
+  <dt>Company</dt><dd>{{ lead.company or '-' }}</dd>
+  <dt>Project type</dt><dd>{{ lead.project_type or '-' }}</dd>
+  <dt>Budget</dt><dd>{{ lead.budget or 'Not given' }}</dd>
+  <dt>Received</dt><dd><time datetime="{{ lead.created_at.isoformat() }}">{{ lead.created_at.strftime('%d %b %Y, %H:%M') }} UTC</time></dd>
+  <dt>Consent</dt><dd>{{ 'Given' if lead.consent else 'Not recorded' }}</dd>
+  <dt>Status</dt><dd><span class="badge badge-{{ lead.status }}">{{ lead.status }}</span></dd>
+</dl>
+<h2>Message</h2>
+<p class="message">{{ lead.message }}</p>
+<div class="actions-row">
+  <a class="btn btn-primary" href="mailto:{{ lead.email }}">Reply by email</a>
+  <form method="post" action="{{ url_for('admin.lead_status', lead_id=lead.id) }}" class="inline">
+    {{ form.csrf_token }}
+    <label class="sr-only" for="status">Status</label>
+    {{ form.status() }}
+    <button class="btn" type="submit">Update status</button>
+  </form>
+  {{ delete_button(url_for('admin.lead_delete', lead_id=lead.id), 'Delete lead', 'lead') }}
+</div>
+{% endblock %}

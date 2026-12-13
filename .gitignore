@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+instance/
+.pytest_cache/
+*.db
+*.sqlite3
+.coverage
+htmlcov/
+node_modules/
+.DS_Store
+Thumbs.db

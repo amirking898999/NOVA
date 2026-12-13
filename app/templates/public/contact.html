@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section contact page-top">
+  <div class="wrap contact-grid">
+    <div class="contact-copy">
+      <h1 class="h2">Start a project</h1>
+      <p class="lede">Tell us what you need. We reply with the next step.</p>
+      {% if site.contact_email %}<ul class="plain direct"><li><a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></li></ul>{% endif %}
+    </div>
+    {% include "partials/contact_form.html" %}
+  </div>
+</section>
+{% endblock %}

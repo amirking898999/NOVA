@@ -1,0 +1,38 @@
+{% set home = url_for('public.home') %}
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-cta">
+      <h2>Have a project in mind?</h2>
+      <a class="btn btn-accent" href="{{ home }}#contact">{{ site.cta_primary }}</a>
+    </div>
+    <div class="footer-grid">
+      <div>
+        <p class="brand">{{ site.business_name }}</p>
+        {% if site.business_tagline %}<p class="muted">{{ site.business_tagline }}</p>{% endif %}
+      </div>
+      <nav aria-label="Footer">
+        <ul class="plain">
+          <li><a href="{{ home }}#services">Services</a></li>
+          <li><a href="{{ home }}#work">Work</a></li>
+          {% if site.show_about %}<li><a href="{{ home }}#about">About</a></li>{% endif %}
+          <li><a href="{{ home }}#contact">Contact</a></li>
+          <li><a href="{{ url_for('public.privacy') }}">Privacy</a></li>
+        </ul>
+      </nav>
+      <div>
+        <ul class="plain">
+          {% if site.contact_email %}<li><a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></li>{% endif %}
+          {% if site.phone %}<li>{{ site.phone }}</li>{% endif %}
+          {% if site.location %}<li>{{ site.location }}</li>{% endif %}
+          {% for label, url in site.socials %}
+          <li><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }}<span class="sr-only"> (opens in a new tab)</span></a></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    {% if site.flag('demo_mode') %}
+    <p class="demo-note">Demonstration content: the projects shown are fictional concept work, not real clients.</p>
+    {% endif %}
+    <p class="legal muted">&copy; {{ year }} {{ site.business_name }}</p>
+  </div>
+</footer>

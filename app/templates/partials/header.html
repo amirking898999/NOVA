@@ -1,0 +1,18 @@
+{% set home = url_for('public.home') %}
+<header class="site-header" data-header>
+  <div class="wrap bar">
+    <a class="brand" href="{{ home }}" aria-label="{{ site.business_name }}, home">{{ site.business_name }}</a>
+    <nav id="site-nav" class="nav" aria-label="Primary" data-nav>
+      <ul>
+        <li><a href="{{ home }}#services">Services</a></li>
+        <li><a href="{{ home }}#work">Work</a></li>
+        {% if site.show_about %}<li><a href="{{ home }}#about">About</a></li>{% endif %}
+        <li><a href="{{ home }}#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-accent btn-small header-cta" href="{{ home }}#contact">{{ site.cta_primary }}</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+      <span class="sr-only">Menu</span><span class="nav-toggle-bars" aria-hidden="true"></span>
+    </button>
+  </div>
+</header>

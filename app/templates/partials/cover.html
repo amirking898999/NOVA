@@ -1,0 +1,11 @@
+{# expects `p` (a Project). Uploaded image if present, otherwise generated artwork. #}
+{% if p.cover_image %}
+<div class="cover">
+  <img src="{{ url_for('public.media', filename=p.cover_image) }}"
+       srcset="{{ url_for('public.media', filename=p.cover_image[:-5] ~ '-800.webp') }} 800w, {{ url_for('public.media', filename=p.cover_image) }} 1600w"
+       sizes="(min-width: 900px) 50vw, 100vw" width="800" height="600" loading="lazy" decoding="async"
+       alt="{{ p.cover_alt }}">
+</div>
+{% else %}
+<div class="cover cover-art v{{ p.art_variant }}" aria-hidden="true"></div>
+{% endif %}

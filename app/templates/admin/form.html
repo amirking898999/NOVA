@@ -1,0 +1,24 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import field %}
+{% block title %}{{ 'Edit' if obj else 'Add' }} {{ r.singular }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.resource_list', res=r.key) }}">Back to {{ r.plural|lower }}</a></p>
+<h1>{{ 'Edit' if obj else 'Add' }} {{ r.singular }}</h1>
+{% if form.errors %}<p class="flash flash-error" role="alert">Fix the highlighted fields and save again.</p>{% endif %}
+<form class="stack" method="post" enctype="multipart/form-data" novalidate>
+  {{ form.csrf_token }}
+  {% for f in form if f.type not in ('CSRFTokenField', 'HiddenField') %}
+    {% if f.name == 'remove_cover' and not (obj and obj.cover_image) %}
+    {% else %}
+      {% if f.name == 'cover' and obj and obj.cover_image %}
+        <div class="current-cover"><img src="{{ url_for('public.media', filename=obj.cover_image[:-5] ~ '-800.webp') }}" alt="Current cover: {{ obj.cover_alt }}" width="240" loading="lazy"></div>
+      {% endif %}
+      {{ field(f) }}
+    {% endif %}
+  {% endfor %}
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Save {{ r.singular }}</button>
+    <a class="btn" href="{{ url_for('admin.resource_list', res=r.key) }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

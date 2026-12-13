@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Admin{% endblock %} | {{ site.business_name }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  {% if current_user.is_authenticated %}
+  <div class="shell">
+    <aside class="side">
+      <p class="logo"><a href="{{ url_for('admin.dashboard') }}">{{ site.business_name }}</a></p>
+      <nav aria-label="Admin">
+        <ul>
+          {% set here = request.path %}
+          <li><a href="{{ url_for('admin.dashboard') }}" {% if here == '/admin/' %}aria-current="page"{% endif %}>Dashboard</a></li>
+          <li><a href="{{ url_for('admin.leads') }}" {% if here.startswith('/admin/leads') %}aria-current="page"{% endif %}>Leads{% if new_leads %} <span class="count" aria-label="{{ new_leads }} new">{{ new_leads }}</span>{% endif %}</a></li>
+          <li><a href="{{ url_for('admin.resource_list', res='services') }}" {% if here.startswith('/admin/services') %}aria-current="page"{% endif %}>Services</a></li>
+          <li><a href="{{ url_for('admin.resource_list', res='projects') }}" {% if here.startswith('/admin/projects') %}aria-current="page"{% endif %}>Projects</a></li>
+          <li><a href="{{ url_for('admin.resource_list', res='faqs') }}" {% if here.startswith('/admin/faqs') %}aria-current="page"{% endif %}>FAQ</a></li>
+          <li><a href="{{ url_for('admin.resource_list', res='testimonials') }}" {% if here.startswith('/admin/testimonials') %}aria-current="page"{% endif %}>Testimonials</a></li>
+          <li><a href="{{ url_for('admin.settings') }}" {% if here.startswith('/admin/settings') %}aria-current="page"{% endif %}>Settings</a></li>
+          <li><a href="{{ url_for('admin.account') }}" {% if here.startswith('/admin/account') %}aria-current="page"{% endif %}>Account</a></li>
+        </ul>
+      </nav>
+      <p class="side-foot"><a href="{{ url_for('public.home') }}" target="_blank" rel="noopener noreferrer">View site<span class="sr-only"> (opens in a new tab)</span></a></p>
+      <form method="post" action="{{ url_for('auth.logout') }}">{{ confirm_form.csrf_token }}<button class="btn btn-small btn-ghost" type="submit">Sign out</button></form>
+    </aside>
+    <main id="main" class="main" tabindex="-1">
+      {% include "admin/_flash.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% else %}
+  <main id="main" class="bare" tabindex="-1">
+    {% include "admin/_flash.html" %}
+    {% block bare %}{% endblock %}
+  </main>
+  {% endif %}
+  <script type="module" src="{{ asset('js/admin.js') }}"></script>
+</body>
+</html>

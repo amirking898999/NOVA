@@ -1,0 +1,55 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import delete_button with context %}
+{% block title %}{{ r.plural }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ r.plural }}</h1>
+  <a class="btn btn-primary" href="{{ url_for('admin.resource_new', res=r.key) }}">Add {{ r.singular }}</a>
+</div>
+{% if r.hint %}<p class="hint">{{ r.hint }}</p>{% endif %}
+<form class="filter-bar" method="get" role="search">
+  <label class="sr-only" for="q">Search {{ r.plural|lower }}</label>
+  <input id="q" type="search" name="q" value="{{ q }}" placeholder="Search {{ r.plural|lower }}">
+  <label class="sr-only" for="status">Status</label>
+  <select id="status" name="status">
+    <option value="">All statuses</option>
+    <option value="published" {% if status == 'published' %}selected{% endif %}>Published</option>
+    <option value="draft" {% if status == 'draft' %}selected{% endif %}>Draft</option>
+  </select>
+  <button class="btn btn-small" type="submit">Filter</button>
+</form>
+{% if page.items %}
+<div class="table-wrap">
+<table>
+  <caption class="sr-only">{{ r.plural }}</caption>
+  <thead><tr><th scope="col">{{ r.singular|capitalize }}</th>{% if r.extra_column %}<th scope="col">{{ r.extra_column[0] }}</th>{% endif %}<th scope="col">Order</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+  <tbody>
+  {% for item in page.items %}
+    <tr>
+      <th scope="row"><a href="{{ url_for('admin.resource_edit', res=r.key, item_id=item.id) }}">{{ item|attr(r.title_attr) }}</a></th>
+      {% if r.extra_column %}<td>{{ item|attr(r.extra_column[1]) }}</td>{% endif %}
+      <td>{{ item.position }}</td>
+      <td><span class="badge badge-{{ item.status }}">{{ item.status }}</span></td>
+      <td class="actions">
+        <a class="btn btn-small" href="{{ url_for('admin.resource_edit', res=r.key, item_id=item.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('admin.resource_toggle', res=r.key, item_id=item.id) }}">{{ confirm_form.csrf_token }}<button class="btn btn-small" type="submit">{{ 'Move to draft' if item.status == 'published' else 'Publish' }}</button></form>
+        {{ delete_button(url_for('admin.resource_delete', res=r.key, item_id=item.id), 'Delete', r.singular) }}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if page.pages > 1 %}
+<nav class="pager" aria-label="Pagination">
+  {% if page.has_prev %}<a class="btn btn-small" href="{{ url_for('admin.resource_list', res=r.key, page=page.prev_num, q=q or None, status=status or None) }}">Previous</a>{% endif %}
+  <span>Page {{ page.page }} of {{ page.pages }}</span>
+  {% if page.has_next %}<a class="btn btn-small" href="{{ url_for('admin.resource_list', res=r.key, page=page.next_num, q=q or None, status=status or None) }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% elif q or status %}
+<p class="empty">Nothing matches that search. <a href="{{ url_for('admin.resource_list', res=r.key) }}">Clear the filters</a>.</p>
+{% else %}
+<p class="empty">No {{ r.plural|lower }} yet. <a href="{{ url_for('admin.resource_new', res=r.key) }}">Add the first {{ r.singular }}</a>.</p>
+{% endif %}
+{% endblock %}

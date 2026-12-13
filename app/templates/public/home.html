@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "partials/hero.html" %}
+
+<section class="section" id="services" aria-labelledby="services-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="services-title">What we do</h2>
+      <p class="muted">Each service lists exactly what you receive.</p>
+    </div>
+    {% if services %}
+    <ul class="service-list">
+      {% for s in services %}
+      <li class="service">
+        <h3>{{ s.title }}</h3>
+        <div class="service-body">
+          <p>{{ s.summary }}</p>
+          {% if s.deliverable_list %}
+          <ul class="ticks">{% for d in s.deliverable_list %}<li>{{ d }}</li>{% endfor %}</ul>
+          {% endif %}
+          <a class="text-link" href="#contact" data-project-type="{{ s.title }}">{{ s.cta_label }}<span class="sr-only"> for {{ s.title }}</span></a>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">Services will appear here once they are published.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section" id="work" aria-labelledby="work-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="work-title">Selected work</h2>
+      {% if site.flag('demo_mode') or projects|selectattr('is_concept')|list %}
+      <p class="muted">Projects marked as concept are fictional and were made to explore ideas, not for real clients.</p>
+      {% endif %}
+    </div>
+    {% if projects %}
+    {% if categories|length > 1 %}
+    <div class="filters" role="group" aria-label="Filter projects by category" data-filters hidden>
+      <button type="button" class="chip" aria-pressed="true" data-filter="all">All</button>
+      {% for c in categories %}<button type="button" class="chip" aria-pressed="false" data-filter="{{ c }}">{{ c }}</button>{% endfor %}
+    </div>
+    <p class="sr-only" role="status" aria-live="polite" data-filter-status></p>
+    {% endif %}
+    <ul class="work-grid" data-work-grid>
+      {% for p in projects %}
+      <li class="work-item" data-category="{{ p.category }}">
+        {% include "partials/cover.html" %}
+        <div class="work-meta">
+          <h3><a href="{{ url_for('public.project', slug=p.slug) }}">{{ p.title }}</a></h3>
+          <p class="muted">{{ p.category }}{% if p.is_concept %} <span class="badge">Concept project</span>{% endif %}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">Projects will appear here once they are published.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section" id="process" aria-labelledby="process-title">
+  <div class="wrap">
+    <div class="section-head"><h2 id="process-title">How we work</h2></div>
+    <ol class="steps">
+      {% for title, text in process %}
+      <li><h3>{{ title }}</h3><p>{{ text }}</p></li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+{% if site.show_about %}
+<section class="section" id="about" aria-labelledby="about-title">
+  <div class="wrap about">
+    <div class="section-head"><h2 id="about-title">About</h2></div>
+    <div class="about-body">
+      <p class="lede">{{ site.about_text }}</p>
+      {% if site.founder_name or site.founder_bio %}
+      <div class="founder">
+        {% if site.founder_name %}<h3>{{ site.founder_name }}{% if site.founder_role %}<span class="muted">, {{ site.founder_role }}</span>{% endif %}</h3>{% endif %}
+        {% if site.founder_bio %}<p>{{ site.founder_bio }}</p>{% endif %}
+      </div>
+      {% endif %}
+      {% if site.lines('credentials') %}
+      <div><h3>Credentials</h3><ul class="ticks">{% for c in site.lines('credentials') %}<li>{{ c }}</li>{% endfor %}</ul></div>
+      {% endif %}
+      {% if site.lines('expectations') %}
+      <div><h3>What to expect</h3><ul class="ticks">{% for e in site.lines('expectations') %}<li>{{ e }}</li>{% endfor %}</ul></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if testimonials %}
+<section class="section" id="testimonials" aria-labelledby="testimonials-title">
+  <div class="wrap">
+    <div class="section-head"><h2 id="testimonials-title">Kind words</h2></div>
+    <div class="quotes">
+      {% for t in testimonials %}
+      <figure class="quote">
+        <blockquote><p>{{ t.quote }}</p></blockquote>
+        <figcaption>{{ t.author_name }}{% if t.author_role or t.company %}<span class="muted">, {{ [t.author_role, t.company]|select|join(', ') }}</span>{% endif %}</figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if faqs %}
+<section class="section" id="faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    <div class="section-head"><h2 id="faq-title">Common questions</h2></div>
+    <div class="faq">
+      {% for f in faqs %}
+      <details><summary>{{ f.question }}</summary><p>{{ f.answer }}</p></details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap contact-grid">
+    <div class="contact-copy">
+      <h2 id="contact-title">Start a project</h2>
+      <p class="lede">Tell us what you need. We reply with the next step.</p>
+      {% if site.contact_email or site.messaging_url or site.phone %}
+      <ul class="plain direct">
+        {% if site.contact_email %}<li><a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></li>{% endif %}
+        {% if site.messaging_url %}<li><a href="{{ site.messaging_url }}" target="_blank" rel="noopener noreferrer">{{ site.messaging_label or 'Message us' }}<span class="sr-only"> (opens in a new tab)</span></a></li>{% endif %}
+        {% if site.phone %}<li>{{ site.phone }}</li>{% endif %}
+      </ul>
+      {% endif %}
+    </div>
+    {% include "partials/contact_form.html" %}
+  </div>
+</section>
+{% endblock %}
